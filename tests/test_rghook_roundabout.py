@@ -69,6 +69,12 @@ class Roundabout(unittest.TestCase):
         self.assertEqual(self.pub(man(1, 33, angles=(180, 90, 0))), (0, None))                  # exit 6 of 2 roads: unknown
         self.assertEqual(self.pub(man(1, 29, '9시 방향', angles=(180, 90, 0))), (-90, 'description'))  # the text first
 
+    def test_simplified_chinese_clock_direction(self):
+        self.assertEqual(self.pub(man(1, 6, '环岛9点方向')), (-90, 'description'))
+        self.assertEqual(self.pub(man(1, 3, '9点出口')), (-90, 'description'))
+        self.assertEqual(self.pub(man(1, 3, '下午3点到达')), (0, None))
+        self.assertEqual(self.pub(man(1, 6, '13点方向')), (0, None))
+
     def test_other_pictures_untouched(self):
         self.assertEqual(self.pub(man(1, 1, '9시 방향')), (0, None))                             # left turn: a fixed arrow
         self.assertEqual(self.pub(man(1, 8, '9시 방향')), (0, None))

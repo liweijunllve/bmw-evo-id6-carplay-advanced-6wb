@@ -128,12 +128,12 @@ class HudV1803(unittest.TestCase):
     # ---- the departure screen ----
     def test_departure_with_a_turn(self):
         """a route loaded here with a turn already there (GPS fix): the turn's picture and distance at once, the street line
-        "0:13 · 3.2km 남음 · destination" (13 min 59 s rounded down) for 10 s, then "0:13 · road" """
+        "0:13 · 3.2km 剩余 · destination" (13 min 59 s rounded down) for 10 s, then "0:13 · road" """
         self.route(man=3, eta=NOW + 13 * 60 + 59, load=777)
         sc, out = self.scenes('utc %d' % NOW, 'rs', 'clock 29900', 'rs', 'clock 30100', 'rs')
         rs = self.rs(out)
-        self.assertIn('have 1 type 2 index 3 road [0:13 · 3.2km %s%s가나다수영장] dist [450] unit [m]' % ('남음', DOT), rs[0])
-        self.assertIn('road [0:13 · 3.2km 남음%s가나다수영장]' % DOT, rs[1])
+        self.assertIn('have 1 type 2 index 3 road [0:13 · 3.2km %s%s가나다수영장] dist [450] unit [m]' % ('剩余', DOT), rs[0])
+        self.assertIn('road [0:13 · 3.2km 剩余%s가나다수영장]' % DOT, rs[1])
         self.assertIn('type 2 index 3 road [0:13%s가나로]' % DOT, rs[2])
         self.assertIn('v1.8.03 departure screen (a turn already there', '\n'.join(out))
         self.assertIn('450', self.texts(sc[0], 2, DIST))
@@ -145,10 +145,10 @@ class HudV1803(unittest.TestCase):
         sc, out = self.scenes('utc %d' % NOW, 'rs', 'clock 60000', 'rs')
         rs = self.rs(out)
         for r in rs:
-            self.assertIn('have 1 type 11 index 65533 road [1:15 · 3.2km 남음%s가나다수영장]' % DOT, r)
+            self.assertIn('have 1 type 11 index 65533 road [1:15 · 3.2km 剩余%s가나다수영장]' % DOT, r)
             self.assertRegex(r, r'dist \[ ?\] unit \[ ?\]')
         for inst in (0, 2):
-            self.assertIn('1:15 · 3.2km 남음%s가나다수영장' % DOT, self.texts(sc[0], inst, STREET))
+            self.assertIn('1:15 · 3.2km 剩余%s가나다수영장' % DOT, self.texts(sc[0], inst, STREET))
             self.assertFalse([t for t in self.texts(sc[0], inst, DIST) if '3.2' in t])
 
     def test_destination_alone(self):
@@ -159,7 +159,7 @@ class HudV1803(unittest.TestCase):
             self.assertIn('road [가나다수영장]', self.rs(out)[0], (eta, rem))
         self.route(eta=NOW + 600, rem='800 m', units=2, load=5)  # a text with its unit: as it is, no space
         out = self.run_h('clock 20000', 'car6', 'utc %d' % NOW, 'rs')
-        self.assertIn('road [0:10 · 800m 남음%s가나다수영장]' % DOT, self.rs(out)[0])
+        self.assertIn('road [0:10 · 800m 剩余%s가나다수영장]' % DOT, self.rs(out)[0])
 
     def test_no_departure_without_a_load(self):
         """a route running when CarPlay connects again (no state 3 seen this session): no departure screen; the same load again
@@ -174,8 +174,8 @@ class HudV1803(unittest.TestCase):
         self.route(man=3, eta=NOW + 14 * 60, load=9)
         out = self.run_h(*r1.split('\n'), 'rs', 'clock 40000', 'rs')
         rs = self.rs(out)
-        self.assertIn('남음', rs[0])
-        self.assertNotIn('남음', rs[1])
+        self.assertIn('剩余', rs[0])
+        self.assertNotIn('剩余', rs[1])
 
     def test_route_end_and_a_new_load(self):
         """the departure ends with the route (any state but 1, 5, 6); only another load mark starts the next one"""
@@ -195,7 +195,7 @@ class HudV1803(unittest.TestCase):
         self.assertIn('road [가나로]', self.rs(out)[0])
         self.route(man=3, eta=NOW + 20 * 60, load=3)
         out = self.run_h('clock 20000', 'car6', 'optread', 'utc %d' % NOW, 'rs')
-        self.assertIn('road [0:20 · 3.2km 남음%s가나다수영장]' % DOT, self.rs(out)[0])
+        self.assertIn('road [0:20 · 3.2km 剩余%s가나다수영장]' % DOT, self.rs(out)[0])
 
     # ---- the options ----
     def test_options_off_files(self):

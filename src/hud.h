@@ -2878,8 +2878,8 @@ void copyS(char *d, u32 cap, const char *s) {
 }
 bool g_noFile;  // no file: no iPhone session with guidance
 // v1.4: a roundabout the iPhone sends as a straight maneuver (Naver: type 3 with "회전교차로에서 직진", the exit only in the text): the
-// roundabout's picture with the exit the description names: 직진 (straight on, and no direction), 우회전 right, 좌회전 left, 유턴 the
-// U-turn round it, "N시 방향" the clock's direction. The texts in UTF-8 bytes (the source stays ASCII).
+// roundabout's picture with the exit the description names: 직진/直行 (straight on), 우회전/右转 right, 좌회전/左转 left,
+// 유턴/掉头 U-turn, "N시 방향"/"N点方向" the clock direction. The texts in UTF-8 bytes (the source stays ASCII).
 const char *findStr(const char *h, const char *n) {
   for (; *h; h++) {
     const char *a = h, *b = n;
@@ -2895,21 +2895,33 @@ void roundaboutFromText(Guide &g, const char *desc) {
   static const char kLeft[] = "\xec\xa2\x8c\xed\x9a\x8c\xec\xa0\x84", kRight[] = "\xec\x9a\xb0\xed\x9a\x8c\xec\xa0\x84";  // 좌회전, 우회전
   static const char kUturn[] = "\xec\x9c\xa0\xed\x84\xb4", kHour[] = "\xec\x8b\x9c";  // 유턴, 시 (+ 방향)
   static const char kDir[] = "\xeb\xb0\xa9\xed\x96\xa5";  // 방향
+  static const char kRoundZh[] = "\xe7\x8e\xaf\xe5\xb2\x9b";
+  static const char kLeftZh[] = "\xe5\xb7\xa6\xe8\xbd\xac";
+  static const char kRightZh[] = "\xe5\x8f\xb3\xe8\xbd\xac";
+  static const char kUturnZh[] = "\xe6\x8e\x89\xe5\xa4\xb4";
+  static const char kHourZh[] = "\xe7\x82\xb9";
+  static const char kDirZh[] = "\xe6\x96\xb9\xe5\x90\x91";
+  static const char kExitZh[] = "\xe5\x87\xba\xe5\x8f\xa3";
   if (!(g.type == 0 || g.type == 3 || g.type == 5) || !desc[0])
     return;
   const char *r = findStr(desc, kRound);
+  u32 roundBytes = r ? sizeof kRound - 1 : 0;
+  if (!r) {
+    r = findStr(desc, kRoundZh);
+    roundBytes = r ? sizeof kRoundZh - 1 : 0;
+  }
   if (!r)
     return;
-  const char *t = r + sizeof kRound - 1;  // the words after it
+  const char *t = r + roundBytes;  // the words after it
   u32 type = 6;
   int a = 0;
-  if (findStr(t, kUturn))
+  if (findStr(t, kUturn) || findStr(t, kUturnZh))
     type = 19;
-  else if (findStr(t, kLeft))
+  else if (findStr(t, kLeft) || findStr(t, kLeftZh))
     a = -90;
-  else if (findStr(t, kRight))
+  else if (findStr(t, kRight) || findStr(t, kRightZh))
     a = 90;
-  else
+  else {
     for (const char *h = findStr(t, kHour); h; h = findStr(h + 1, kHour)) {
       const char *q = h + sizeof kHour - 1;
       while (*q == ' ')
@@ -2923,6 +2935,21 @@ void roundaboutFromText(Guide &g, const char *desc) {
         a = n <= 6 ? n * 30 : (n - 12) * 30;
       break;
     }
+    for (const char *h = findStr(t, kHourZh); h && a == 0; h = findStr(h + 1, kHourZh)) {
+      const char *q = h + sizeof kHourZh - 1;
+      while (*q == ' ')
+        q++;
+      if (!((q[0] == kDirZh[0] && q[1] == kDirZh[1] && q[2] == kDirZh[2]) ||
+            (q[0] == kExitZh[0] && q[1] == kExitZh[1] && q[2] == kExitZh[2])) || h == t)
+        continue;
+      int n = h[-1] - '0';
+      if (h - 1 > t && h[-2] >= '0' && h[-2] <= '9')
+        n += 10 * (h[-2] - '0');
+      if (n >= 1 && n <= 12)
+        a = n <= 6 ? n * 30 : (n - 12) * 30;
+      break;
+    }
+  }
   static u32 lastIdx = ~0u;
   if (g.index != lastIdx) {
     lastIdx = g.index;
@@ -3346,7 +3373,7 @@ void departText(const Guide &g, char *o, u32 cap) {
         unit = true;
     if (!unit && g.remUnits < 5)
       catS(o, cap, kU[g.remUnits]);
-    catS(o, cap, " \xeb\x82\xa8\xec\x9d\x8c");  // " 남음"
+    catS(o, cap, " \xe5\x89\xa9\xe4\xbd\x99");  // 简体中文：剩余
   }
   if (g.dest[0]) {
     if (o[0])
@@ -8173,7 +8200,7 @@ void *worker(void *) {
         g.dist = g.step = 0;
         g.units = 5;  // no unit
         copyS(g.distS, sizeof g.distS, " ");
-        copyS(g.road, sizeof g.road, "\xeb\xaa\xa9\xec\xa0\x81\xec\xa7\x80 \xeb\x8f\x84\xec\xb0\xa9");  // v1.7.11: "목적지 도착" (the owner)
+        copyS(g.road, sizeof g.road, "\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe7\x9b\xae\xe7\x9a\x84\xe5\x9c\xb0");  // 简体中文：已到达目的地
         g.roadFrom = 0;
         g.hasNext = false;
         have = true;

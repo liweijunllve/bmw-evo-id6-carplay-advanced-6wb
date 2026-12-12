@@ -68,13 +68,68 @@ TEXTS = {
     53: 'Version: CPA_own',  # v1.6: the main page's last row (action 207, model 209 / 210); the version is added from VERSION below
 }
 TEXTS[53] += ' v' + _VER
-LANGS = ['de', 'en-UK', 'en-US', 'es-ES', 'es-US', 'fr-CA', 'fr-FR', 'it', 'nl-NL', 'pt', 'ru']
+ZH_TEXTS = {
+    1: 'CarPlay 高级设置',
+    2: '全屏 CarPlay',
+    5: 'HUD 中的 CarPlay 导航',
+    46: '> 设置',
+    36: '设置',
+    34: '将日志复制到 USB',
+    35: '从 USB 安装更新',
+    45: '重启主机',
+    52: '> 调试日志',
+    18: '调试日志',
+    19: '接近转弯时填充',
+    20: '接近转弯时闪烁',
+    21: '效果颜色',
+    22: '橙色',
+    23: '灰色',
+    24: '白色',
+    25: 'HUD 调试日志',
+    33: 'CarPlay 调试日志',
+    51: '> 汽车与 HUD 类型',
+    26: '汽车与 HUD 类型',
+    27: '自动',
+    28: '宝马 6WA 仪表',
+    29: '宝马 6WB 仪表',
+    30: '宝马 6WB 仪表 + HUD',
+    31: 'MINI',
+    37: 'MINI + HUD',
+    59: '路名前的剩余时间',
+    60: '路名与行驶时间（无导航时）',
+    61: '指南针（无导航时）',
+    62: '歌曲切换时显示标题',
+    48: '> iDrive 控制',
+    9: 'iDrive 控制',
+    3: '启用旋钮倾斜',
+    49: '> 触控板',
+    10: '触控板',
+    4: '启用触控板',
+    11: '轻触触控板为点击',
+    50: '> 触控板灵敏度',
+    12: '触控板灵敏度',
+    13: '低',
+    14: '中',
+    15: '高',
+    7: '双指轻触返回',
+    16: '启用旋转作为缩放',
+    54: '> 测试',
+    55: '测试',
+    57: '测试：v1.8.02（3 分钟）',
+    53: '版本：CPA_own',
+}
+ZH_TEXTS[53] += ' v' + _VER
+
+LANGS = ['de', 'en-UK', 'en-US', 'es-ES', 'es-US', 'fr-CA', 'fr-FR', 'it', 'nl-NL', 'pt', 'ru', 'zh-CN']
 
 
 def main(out):
-    body = '100000=English\n' + ''.join('%d=%s\n' % (k, TEXTS[k]) for k in sorted(TEXTS))
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for lang in LANGS:
+            if lang == 'zh-CN':
+                body = '100000=简体中文\n' + ''.join('%d=%s\n' % (k, ZH_TEXTS[k]) for k in sorted(ZH_TEXTS))
+            else:
+                body = '100000=English\n' + ''.join('%d=%s\n' % (k, TEXTS[k]) for k in sorted(TEXTS))
             z.writestr(zipfile.ZipInfo('%s.txt' % lang, (2026, 11, 11, 0, 0, 0)), body.encode('utf-8'), zipfile.ZIP_DEFLATED)
 
 

@@ -139,6 +139,13 @@ class HudV14(unittest.TestCase):
         g = [l.split() for l in out if l.startswith('GT ')][0]
         return int(g[2]), int(g[3])
 
+    def test_simplified_chinese_roundabout_from_description(self):
+        self.assertEqual(self.guide('环岛直行'), (6, 0))
+        self.assertEqual(self.guide('环岛右转'), (6, 90))
+        self.assertEqual(self.guide('环岛左转'), (6, -90))
+        self.assertEqual(self.guide('环岛掉头'), (19, 0))
+        self.assertEqual(self.guide('环岛10点方向'), (6, -60))
+
     def test_roundabout_from_the_description(self):
         self.assertEqual(self.guide('회전교차로에서 직진'), (6, 0))
         self.assertEqual(self.guide('회전교차로에서 우회전'), (6, 90))

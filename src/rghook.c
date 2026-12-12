@@ -859,8 +859,8 @@ static void exit_from(char *o, u32 cap, const char *t) {
    The roundabout picture turns by JunctionElementExitAngle (0x5202 field 11). An app that sends none (or 0) got a roundabout drawn
    straight through while the phone showed the 9 or 2 o'clock exit. Only then, and only for the pictures that are drawn by their angle
    (roundabouts: types 6, 7, 28..46 or junction type 1; and 0, 3, 5, drawn by the angle too), the angle is taken from:
-     1  the description's clock direction, as Korean navigation apps write it ("9시 방향": 9 o'clock = -90, 2 = +60, 12 = 0) or
-        "<n> o'clock"; for a non-roundabout type only with 방향 / 출구 ("direction" / "exit") after it;
+     1  the description's clock direction, as Korean or Simplified Chinese apps write it ("9시 방향" / "9点方向":
+        9 o'clock = -90, 2 = +60, 12 = 0) or "<n> o'clock"; for a non-roundabout type only with 방향 / 출구 / 方向 / 出口 after it;
      2  roundabout exit n (types 28..46) on the junction's roads (field 10): the n-th road met going round, anticlockwise in right-hand
         traffic (the highest angle first, the entry behind left out), clockwise in left-hand traffic.
    Else it stays 0, as before. */
@@ -897,6 +897,14 @@ static int clock_angle(const char *s, int roundabout, int *out) {
         j++;
       int dir = j + 6 <= n && ((u8at(s, j, 0xEB, 0xB0, 0xA9) && u8at(s, j + 3, 0xED, 0x96, 0xA5)) || /* 방향 */
                                (u8at(s, j, 0xEC, 0xB6, 0x9C) && u8at(s, j + 3, 0xEA, 0xB5, 0xAC)));  /* 출구 */
+      if (roundabout || dir)
+        v = clock_number(s, i);
+    } else if (u8at(s, i, 0xE7, 0x82, 0xB9)) { /* 点 */
+      u32 j = i + 3;
+      if (j < n && s[j] == ' ')
+        j++;
+      int dir = j + 6 <= n && ((u8at(s, j, 0xE6, 0x96, 0xB9) && u8at(s, j + 3, 0xE5, 0x90, 0x91)) ||
+                               (u8at(s, j, 0xE5, 0x87, 0xBA) && u8at(s, j + 3, 0xE5, 0x8F, 0xA3)));
       if (roundabout || dir)
         v = clock_number(s, i);
     } else if (i + 7 <= n && s[i] == 'o' && s[i + 1] == '\'' && s[i + 2] == 'c' && s[i + 3] == 'l' && s[i + 4] == 'o' &&

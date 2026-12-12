@@ -50,7 +50,7 @@ EXTRA = r"""
 """
 F, STREET, DIST, UNIT, BUFA, BUFB, LA, LB = 0x17, 0x1A, 0x1B, 0x1C, 0x1F, 0x20, 0x23, 0x24
 DOT = ' · '
-NAMUM = '남음'
+NAMUM = '剩余'
 
 
 def c17(hdg10, kmh=30, fix=4):
