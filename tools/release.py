@@ -9,7 +9,7 @@ tag, push and GitHub release.
 Before running it, write the version's section in CHANGELOG.md and CHANGELOG.en.md ("## v1.5 (YYYY-MM-DD)", the format of the
 earlier ones): the release notes and VERSION.txt are taken from them, and the run stops if either is missing.
 
-What it changes in the tree: VERSION (this build's version), the "personal build vX" log line in src/hud.h, README's "이 수정판 최신:
+What it changes in the tree: VERSION (this build's version), the "personal build vX" log line in src/hud.h, README.ko.md's "이 수정판 최신:
 vX" / "this build vX" mentions, and plugin/ (rebuilt). The zip has the layout usb.sh ("Install update from USB") and INSTALL.md
 expect: CPA_own_vX.Y/{plugin/, carplay-advanced.sh, VERSION.txt, INSTALL.md, LICENSE, NOTICE, 변경내용_*.diff[, plugin_original/]}.
 """
@@ -70,7 +70,7 @@ def set_version(ver, prev):
         sys.exit('src/hud.h: expected one "personal build vX" log line, found %d' % n)
     if t2 != t:
         hud.write_text(t2, encoding='utf-8')
-    readme = ROOT / 'README.md'
+    readme = ROOT / 'README.ko.md'
     r = readme.read_text(encoding='utf-8')
     if prev:
         p = prev[1:]

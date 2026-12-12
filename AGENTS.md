@@ -1,7 +1,7 @@
 # AGENTS.md
 
 How nbtevo-carplay-advanced (the "CarPlay Advanced Settings" plugin for the NBT Evo head unit) is built, how every part works, what
-was found in the car, and the rules for changing it. README.md is the short user-facing version.
+was found in the car, and the rules for changing it. README.md is the short Simplified Chinese user-facing version; README.ko.md keeps the Korean and English user guide.
 
 ## Contents
 

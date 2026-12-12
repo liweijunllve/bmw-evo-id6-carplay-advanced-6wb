@@ -18,7 +18,7 @@ English: [CHANGELOG.en.md](CHANGELOG.en.md)
 | 스위치 파일 | 헤드유닛 안의 설정 파일. SSH로 접속해서 만들거나 지웁니다. 대부분의 사람은 건드릴 필요가 없습니다 |
 | 로그 | 문제를 찾을 때 보는 기록 파일 (log) |
 
-기준 버전: ghackt / st1ng **nbtevo-carplay-advanced 1.5.0**, v1.5부터 **1.5.6**까지 반영 (README의 [원본 반영 버전](README.md#원본-반영-버전)). 원본의 이전 기록은 [docs/upstream/CHANGELOG-1.5.0.md](docs/upstream/CHANGELOG-1.5.0.md)에 있습니다.
+기준 버전: ghackt / st1ng **nbtevo-carplay-advanced 1.5.0**, v1.5부터 **1.5.6**까지 반영 (README의 [원본 반영 버전](README.ko.md#원본-반영-버전)). 원본의 이전 기록은 [docs/upstream/CHANGELOG-1.5.0.md](docs/upstream/CHANGELOG-1.5.0.md)에 있습니다.
 
 시험한 차: BMW F33 LCI, iDrive 6, 6WB 계기판 + HUD, 한국, 네이버지도. 다른 차에서는 확인하지 않았습니다.
 
